@@ -36,6 +36,13 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
     - uses: actions/checkout@v2
+    - name: Check the Key of the `webots` GitHub Release
+      if: ${{ github.event_name == 'schedule' }}
+      env:
+        BOT_ACTION_KEY: ${{ secrets.BOT_ACTION_KEY }}
+      run: |
+        # fail now rather than after one hour of build if the key has expired or was revoked
+        curl --fail --silent --show-error --output /dev/null --header "Authorization: Bearer $BOT_ACTION_KEY" https://api.github.com/repos/cyberbotics/webots
     - name: Install Snapcraft
       uses: samuelmeuli/action-snapcraft@v1
     - name: Clone Webots Repository (build)
@@ -81,6 +88,12 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
     - uses: actions/checkout@v2
+    - name: Check the Key of the `webots` GitHub Release
+      env:
+        BOT_ACTION_KEY: ${{ secrets.BOT_ACTION_KEY }}
+      run: |
+        # fail now rather than after one hour of build if the key has expired or was revoked
+        curl --fail --silent --show-error --output /dev/null --header "Authorization: Bearer $BOT_ACTION_KEY" https://api.github.com/repos/cyberbotics/webots
     - name: Install Snapcraft
       uses: samuelmeuli/action-snapcraft@v1
     - name: Clone Webots Repository (release-tag)
@@ -99,6 +112,13 @@ jobs:
       run: |
         sudo snapcraft --destructive-mode
         cp *.snap webots/distribution
+    # keep the package with the run, so that it is not lost if the upload to the release fails
+    - uses: actions/upload-artifact@v4
+      with:
+        name: snap-${{ github.ref_name }}
+        path: |
+          webots/distribution/*.snap
+        retention-days: 7
     - name: Create/Update `webots` GitHub Release
       run: |
         export COMMIT_ID=$(cd webots; git rev-parse HEAD)
