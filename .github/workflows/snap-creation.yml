@@ -75,6 +75,15 @@ jobs:
         name: build-${{ matrix.branch }}
         path: |
           webots/distribution/*.snap
+    - name: Add Branch Suffix to Package Name
+      # the snaps of master and develop would otherwise bear the same name and only the first one would be published
+      if: ${{ github.event_name == 'schedule' }}
+      run: |
+        cd webots/distribution
+        for f in *; do
+          n=$(echo "$f" | sed -E 's/(20[0-9]{2}[a-z](-rev[0-9]+)?)/\1-${{ matrix.branch }}/')
+          if [ -f "$f" ] && [ "$n" != "$f" ]; then mv "$f" "$n"; fi
+        done
     - name: Create/Update `webots` GitHub Release
       if: ${{ github.event_name == 'schedule' }}
       run: |
