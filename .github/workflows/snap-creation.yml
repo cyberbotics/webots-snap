@@ -82,7 +82,7 @@ jobs:
         sudo python -m pip install pip --upgrade
         sudo python -m pip install requests PyGithub
         sudo python -m pip install pyopenssl --upgrade
-        webots/scripts/packaging/publish_release.py --key=${{ secrets.BOT_ACTION_KEY }} --repo=cyberbotics/webots --commit=$COMMIT_ID
+        webots/scripts/packaging/publish_release.py --key=${{ secrets.BOT_ACTION_KEY }} --repo=cyberbotics/webots --branch=${{ matrix.branch }} --commit=$COMMIT_ID
   release-tag:
     if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-22.04
