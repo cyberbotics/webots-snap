@@ -75,6 +75,15 @@ jobs:
         name: build-${{ matrix.branch }}
         path: |
           webots/distribution/*.snap
+    - name: Add Branch Suffix to Package Name
+      # the snaps of master and develop would otherwise bear the same name and only the first one would be published
+      if: ${{ github.event_name == 'schedule' }}
+      run: |
+        cd webots/distribution
+        for f in *; do
+          n=$(echo "$f" | sed -E 's/(20[0-9]{2}[a-z](-rev[0-9]+)?)/\1-${{ matrix.branch }}/')
+          if [ -f "$f" ] && [ "$n" != "$f" ]; then mv "$f" "$n"; fi
+        done
     - name: Create/Update `webots` GitHub Release
       if: ${{ github.event_name == 'schedule' }}
       run: |
@@ -82,7 +91,7 @@ jobs:
         sudo python -m pip install pip --upgrade
         sudo python -m pip install requests PyGithub
         sudo python -m pip install pyopenssl --upgrade
-        webots/scripts/packaging/publish_release.py --key=${{ secrets.BOT_ACTION_KEY }} --repo=cyberbotics/webots --commit=$COMMIT_ID
+        webots/scripts/packaging/publish_release.py --key=${{ secrets.BOT_ACTION_KEY }} --repo=cyberbotics/webots --branch=${{ matrix.branch }} --commit=$COMMIT_ID
   release-tag:
     if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-22.04
